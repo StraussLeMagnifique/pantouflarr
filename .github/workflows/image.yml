@@ -1,0 +1,86 @@
+name: Tests and image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt
+      # one process per file: each one starts many threads
+      - run: for t in tests/test_*.py; do python -W ignore -m unittest "tests.$(basename "$t" .py)" || exit 1; done
+
+  image:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          load: true
+          tags: trial
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: The tests, inside the image
+        run: |
+          docker run --rm -v "$PWD/tests:/app/tests:ro" -v "$PWD/settings.example.fr.toml:/app/settings.example.fr.toml:ro" -v "$PWD/settings.example.toml:/app/settings.example.toml:ro" --entrypoint sh trial -c 'for t in tests/test_*.py; do python -W ignore -m unittest "tests.$(basename "$t" .py)" || exit 1; done'
+
+      - name: The real start, as in compose.yaml
+        run: |
+          mkdir config && sudo chown 1000:1000 config
+          sed 's|image: .*|image: trial|' compose.yaml > trial.yaml
+          sudo cp settings.example.toml config/settings.toml
+          sudo sed -i '/^\[jellyfin\]/,/^\[display\]/s/^key = ""/key = "x"/' config/settings.toml
+          sudo chown 1000:1000 config/settings.toml && sudo chmod 600 config/settings.toml
+          docker compose -f trial.yaml up -d
+          for i in $(seq 40); do [ "$(docker inspect -f '{{.State.Health.Status}}' pantouflarr)" = healthy ] && break; sleep 2; done
+          docker compose -f trial.yaml logs
+          [ "$(docker inspect -f '{{.State.Health.Status}}' pantouflarr)" = healthy ]
+          curl -fsS http://127.0.0.1:8787/ | grep -q 'lang="en"'
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/state)" = 401 ]
+          sudo test -f config/data/pantouflarr.sqlite
+          SECONDS=0; docker compose -f trial.yaml stop; [ $SECONDS -lt 5 ]
+          docker compose -f trial.yaml down
+
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: names
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha
+      - uses: docker/build-push-action@v7
+        if: github.event_name == 'push'
+        with:
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.names.outputs.tags }}
+          labels: ${{ steps.names.outputs.labels }}
+          cache-from: type=gha

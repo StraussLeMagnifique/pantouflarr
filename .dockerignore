@@ -1,0 +1,6 @@
+# nothing goes into the image unless named here: no settings, no data
+*
+!requirements.txt
+!LICENSE
+!pantouflarr
+**/__pycache__

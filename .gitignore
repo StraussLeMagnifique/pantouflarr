@@ -1,6 +1,7 @@
-# réglages et données d'une installation : jamais publiés
-reglages.toml
-donnees/
+# settings and data of an installation: never published
+settings.toml
+data/
+config/
 .venv/
 __pycache__/
 *.sock

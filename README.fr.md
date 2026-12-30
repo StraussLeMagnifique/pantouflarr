@@ -4,17 +4,17 @@
 
 L'app de la famille, par-dessus Jellyfin et Seerr, et tout ce que tu veux bien lui brancher. Pensée d'abord pour le téléphone : on l'ouvre, on voit ce qui vient d'arriver, on demande un film, on est prévenu quand il est là.
 
-**État : première version, jamais installée ailleurs que sur la machine où elle est écrite.** Sa sécurité a été relue et testée (voir [Sécurité](#sécurité)), mais aucun auditeur indépendant ne l'a examinée. En français ou en anglais.
+**État : première version, jamais installée ailleurs que sur la machine où elle est écrite.** Sa sécurité a été relue et testée (voir [Sécurité](#sécurité)), mais aucun auditeur indépendant ne l'a examinée. En français ou en anglais ; le code et les noms des réglages sont en anglais.
 
-![L'accueil sur un ordinateur](captures/fr/bureau.webp)
+![L'accueil sur un ordinateur](screenshots/fr/desktop.webp)
 
 | Accueil | Un titre | Chercher | Demandes |
 |:---:|:---:|:---:|:---:|
-| ![Accueil](captures/fr/accueil.webp) | ![Un titre](captures/fr/fiche.webp) | ![Chercher](captures/fr/chercher.webp) | ![Demandes](captures/fr/demandes.webp) |
+| ![Accueil](screenshots/fr/home.webp) | ![Un titre](screenshots/fr/title.webp) | ![Chercher](screenshots/fr/search.webp) | ![Demandes](screenshots/fr/requests.webp) |
 
 | À noter | Un livre | Transferts | Place |
 |:---:|:---:|:---:|:---:|
-| ![À noter](captures/fr/noter.webp) | ![Un livre](captures/fr/livre.webp) | ![Transferts](captures/fr/transferts.webp) | ![Place](captures/fr/place.webp) |
+| ![À noter](screenshots/fr/rate.webp) | ![Un livre](screenshots/fr/book.webp) | ![Transferts](screenshots/fr/transfers.webp) | ![Place](screenshots/fr/storage.webp) |
 
 Données de démonstration : les personnes et les demandes sont inventées. Les affiches et les images viennent de TMDB et d'Apple Books et appartiennent à leurs auteurs ; l'app n'est livrée avec aucun contenu.
 
@@ -41,7 +41,7 @@ Et selon ce que tu branches, tout est facultatif :
 | Shelfmark | demander des livres ; Calibre doit ajouter tout seul ce que Shelfmark télécharge |
 | un serveur mail | envoyer un livre sur sa Kindle |
 
-Admin, Applis montre l'état de chaque service branché. Une partie `[[appli]]` en ajoute d'autres à surveiller, comme Bazarr ou Homarr.
+Admin, Applis montre l'état de chaque service branché. Une partie `[[app]]` en ajoute d'autres à surveiller, comme Bazarr ou Homarr.
 
 Un service laissé vide n'apparaît nulle part. L'administrateur est prévenu quand un service branché ou un tracker tombe en panne.
 
@@ -57,40 +57,64 @@ Tes propres outils se branchent par des extensions, dans un dossier à part, san
 
 ### Ce qui sort de chez toi
 
-- Rien n'est lu sur Letterboxd : l'app ne fait que l'ouvrir. Refract reçoit ce qu'elle choisit d'enregistrer, avec sa propre clé, gardée en clair dans `donnees/`.
+- Rien n'est lu sur Letterboxd : l'app ne fait que l'ouvrir. Refract reçoit ce qu'elle choisit d'enregistrer, avec sa propre clé, gardée en clair dans `data/`.
 - Avec Calibre, le titre et l'auteur des livres consultés ou cherchés partent vers Apple Books, la BnF et Wikidata.
 - Les images viennent de TMDB et d'Apple, chargées par le téléphone.
 
 ## Il faut
 
-- Python 3.11 ou plus récent (et rien d'autre à installer que `cryptography`)
+- Docker, ou Python 3.11 ou plus récent (et rien d'autre à installer que `cryptography`)
 - Jellyfin et Seerr reliés entre eux ; écrit pour Jellyfin 12.4 et Seerr 3.5, les versions d'avant n'ont pas été essayées
 - une adresse en HTTPS pour les notifications et l'icône sur l'écran d'accueil
 
-## Installer
+## Installer avec Docker
+
+```sh
+mkdir -p pantouflarr/config && cd pantouflarr
+curl -O https://raw.githubusercontent.com/StraussLeMagnifique/pantouflarr/main/compose.yaml
+curl -o config/settings.toml https://raw.githubusercontent.com/StraussLeMagnifique/pantouflarr/main/settings.example.fr.toml
+chmod 600 config/settings.toml
+```
+
+Remplis `config/settings.toml` : l'adresse que ta famille ouvrira, puis l'adresse et la clé de Jellyfin (Tableau de bord, Clés API) et de Seerr (Paramètres, Général), puis les services facultatifs que tu veux. Ensuite :
+
+```sh
+docker compose run --rm pantouflarr --check   # dit si chaque service répond
+docker compose up -d
+```
+
+- **Dans un conteneur, `127.0.0.1` désigne le conteneur lui-même.** Mets Pantouflarr sur le même réseau Docker que tes services (les lignes `networks` de `compose.yaml`) et utilise leurs noms, comme `http://jellyfin:8096` ; ou écris l'adresse de la machine, comme `http://192.168.1.10:8096`.
+- Tout est dans `config/` : réglages, données, et tes extensions si tu en as (`folder = "/config/extensions"`). Ce dossier doit appartenir au compte écrit après `user:` dans `compose.yaml`.
+- Pour les livres, monte la bibliothèque Calibre en lecture seule : la ligne est prête dans `compose.yaml`.
+- Le bouton « Relancer » des applis ne marche pas depuis un conteneur, qui ne peut pas commander les autres : laisse `restart` vide.
+- Mettre à jour : `docker compose pull && docker compose up -d`. L'image existe pour x86 et ARM (Raspberry Pi 4 et 5, en 64 bits).
+
+L'app écoute sur `127.0.0.1:8787` : mets un proxy HTTPS devant, voir [Derrière nginx](#derrière-nginx).
+
+## Installer sans Docker
 
 ```sh
 git clone https://github.com/StraussLeMagnifique/pantouflarr.git
 cd pantouflarr
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-cp reglages.exemple.toml reglages.toml && chmod 600 reglages.toml
+cp settings.example.fr.toml settings.toml && chmod 600 settings.toml
 ```
 
-Remplis `reglages.toml` : l'adresse et la clé de Jellyfin (Tableau de bord, Clés API) et de Seerr (Paramètres, Général), puis les services facultatifs que tu veux. Ensuite :
+Remplis `settings.toml` : l'adresse et la clé de Jellyfin (Tableau de bord, Clés API) et de Seerr (Paramètres, Général), puis les services facultatifs que tu veux. Ensuite :
 
 ```sh
-.venv/bin/python -m pantouflarr --verifier   # dit si chaque service répond
+.venv/bin/python -m pantouflarr --check   # dit si chaque service répond
 .venv/bin/python -m pantouflarr
 ```
 
-Chaque réglage peut aussi venir de l'environnement, qui passe avant le fichier : `PANTOUFLARR_JELLYFIN_CLE`, `PANTOUFLARR_SEERR_URL`, etc.
+Chaque réglage peut aussi venir de l'environnement, qui passe avant le fichier : `PANTOUFLARR_JELLYFIN_KEY`, `PANTOUFLARR_SEERR_URL`, etc.
 
 ### La langue
 
-`langue = "en"` dans `[serveur]` met toute l'app en anglais, notifications comprises, pour tout le monde. Les noms des réglages, eux, restent en français. Titres et résumés sont alors demandés en anglais, et les livres cherchés dans la boutique britannique d'Apple. Les messages techniques du journal restent en français.
+`language = "fr"` dans `[server]` met toute l'app en français, notifications comprises, pour tout le monde ; c'est déjà fait dans `settings.example.fr.toml`. Sans cette ligne, elle est en anglais. Titres et résumés sont demandés dans la même langue, et les livres cherchés dans la boutique française d'Apple, ou britannique en anglais. Les messages techniques du journal sont en anglais.
 
-Pour une autre langue : copie `pantouflarr/langues/en.json`, traduis les textes de droite, et ajoute-la à la ligne `LOCALE` de `static/textes.js`. Un essai dit ce qui manque.
+Pour une autre langue : copie `pantouflarr/languages/fr.json`, traduis les textes de droite, et ajoute-la à la ligne `LOCALE` de `static/texts.js`. Un essai dit ce qui manque.
 
 ### Derrière nginx
 
@@ -105,7 +129,7 @@ location /pantouflarr/ {
 
 La deuxième ligne dit à l'app d'où vient un essai de connexion : quelqu'un qui essaie des mots de passe ne bloque alors que lui-même. Si un autre proxy est déjà devant ce nginx et pose cet en-tête, enlève la ligne. Caddy et Traefik le posent tout seuls.
 
-Avec `ecoute = "unix:/chemin/pantouflarr.sock"`, écris `proxy_pass http://unix:/chemin/pantouflarr.sock:/;`. C'est préférable sur une machine partagée, où les autres comptes peuvent joindre `127.0.0.1`.
+Avec `listen = "unix:/chemin/pantouflarr.sock"`, écris `proxy_pass http://unix:/chemin/pantouflarr.sock:/;`. C'est préférable sur une machine partagée, où les autres comptes peuvent joindre `127.0.0.1`.
 
 ### Lancer au démarrage
 
@@ -124,43 +148,43 @@ WantedBy=default.target
 
 ## Sécurité
 
-- Tout est fermé par défaut : sans compte, seules la connexion et l'invitation répondent ; un membre n'atteint qu'une courte liste d'adresses, écrite en haut de `serveur.py`.
+- Tout est fermé par défaut : sans compte, seules la connexion et l'invitation répondent ; un membre n'atteint qu'une courte liste d'adresses, écrite en haut de `server.py`.
 - Un administrateur de Jellyfin est administrateur ici. Un droit retiré ou un compte fermé compte dans les cinq minutes, plus tard si Jellyfin ne répond pas.
-- N'ouvre jamais le port de l'app sur Internet : mets un proxy HTTPS devant, et commence `adresse` par `https://` pour que le cookie de session ne circule jamais en clair.
-- `donnees/` contient les jetons de session Jellyfin et les clés Refract. Une sauvegarde de ce dossier est aussi sensible que `reglages.toml`.
+- N'ouvre jamais le port de l'app sur Internet : mets un proxy HTTPS devant, et commence `address` par `https://` pour que le cookie de session ne circule jamais en clair.
+- `data/` contient les jetons de session Jellyfin et les clés Refract. Une sauvegarde de ce dossier est aussi sensible que `settings.toml`.
 - D'autres applis servies **sous le même nom de domaine**, même dans un autre dossier, ne sont pas séparées de celle-ci par le navigateur : une faille chez l'une peut agir ici. Un sous-domaine à part est plus sûr.
 
-`essais/test_securite.py` contient les attaques essayées.
+`tests/test_security.py` contient les attaques essayées.
 
 ## Essayer sans rien brancher
 
 ```sh
-.venv/bin/python -m essais.faux   # http://127.0.0.1:8787/, compte « admin » ou « Camille », mot de passe « pantoufle »
+.venv/bin/python -m tests.fake --fr   # http://127.0.0.1:8787/, compte « admin » ou « Camille », mot de passe « slippers »
 ```
 
-De faux services, en mémoire ; `--simple` n'ouvre que Jellyfin et Seerr, `--en` met l'app en anglais. Les essais automatiques s'en servent aussi : `.venv/bin/python -m unittest`
+De faux services, en mémoire ; `--simple` n'ouvre que Jellyfin et Seerr, et sans `--fr` l'app est en anglais. Les essais automatiques s'en servent aussi : `.venv/bin/python -m unittest`
 
 ## Où sont les choses
 
 | Fichier | Rôle |
 |---|---|
-| `pantouflarr/reglages.py` | lit et vérifie les réglages |
+| `pantouflarr/settings.py` | lit et vérifie les réglages |
 | `pantouflarr/services.py` | parle à Jellyfin, à Seerr et aux services facultatifs |
-| `pantouflarr/famille.py` | connexion, comptes, invitations |
-| `pantouflarr/titres.py` | recherche, fiches, envoi d'une demande |
-| `pantouflarr/arrivees.py`, `notifs.py` | repère ce qui arrive, prévient les téléphones |
-| `pantouflarr/suivi.py` | ce que chacun vient de voir, Letterboxd et Refract |
-| `pantouflarr/sorties.py`, `regler.py`, `place.py` | prochaines sorties, pannes et téléchargements bloqués, place sur le disque |
-| `pantouflarr/transferts.py`, `extensions.py` | ce que qBittorrent fait en ce moment, chargement des extensions |
-| `pantouflarr/livres.py`, `calibre.py`, `catalogue.py`, `texte.py` | demandes de livres et Kindle, bibliothèque, sites consultés, choix du bon fichier |
-| `pantouflarr/langue.py`, `langues/` | la langue de l'installation et les traductions |
-| `pantouflarr/serveur.py` | les adresses, et qui a le droit à quoi |
+| `pantouflarr/family.py` | connexion, comptes, invitations |
+| `pantouflarr/titles.py` | recherche, fiches, envoi d'une demande |
+| `pantouflarr/arrivals.py`, `notifications.py` | repère ce qui arrive, prévient les téléphones |
+| `pantouflarr/tracking.py` | ce que chacun vient de voir, Letterboxd et Refract |
+| `pantouflarr/releases.py`, `fixes.py`, `storage.py` | prochaines sorties, pannes et téléchargements bloqués, place sur le disque |
+| `pantouflarr/transfers.py`, `extensions.py` | ce que qBittorrent fait en ce moment, chargement des extensions |
+| `pantouflarr/books.py`, `calibre.py`, `catalog.py`, `text.py` | demandes de livres et Kindle, bibliothèque, sites consultés, choix du bon fichier |
+| `pantouflarr/language.py`, `languages/` | la langue de l'installation et les traductions |
+| `pantouflarr/server.py` | les adresses, et qui a le droit à quoi |
 | `pantouflarr/static/` | l'app elle-même, sans étape de construction |
 
-Les données (sessions, invitations, abonnements aux notifications, clé d'envoi) vont dans `donnees/`. Ce dossier et `reglages.toml` ne doivent jamais être partagés.
+Les données (sessions, invitations, abonnements aux notifications, clé d'envoi) vont dans `data/`. Ce dossier et `settings.toml` ne doivent jamais être partagés.
 
 ## Licence
 
-[AGPL-3.0](LICENSE) ou ultérieure. Les polices Geist, Instrument Sans et Gabarito sont sous licence OFL, jointe dans `pantouflarr/static/polices/`.
+[AGPL-3.0](LICENSE) ou ultérieure. Les polices Geist, Instrument Sans et Gabarito sont sous licence OFL, jointe dans `pantouflarr/static/fonts/`.
 
 Titres et images viennent de TMDB. Ce produit utilise l'API de TMDB mais n'est ni approuvé ni certifié par TMDB.

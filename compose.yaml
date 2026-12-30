@@ -1,0 +1,24 @@
+services:
+  pantouflarr:
+    image: ghcr.io/strausslemagnifique/pantouflarr:latest
+    # build: .   # to build it yourself instead
+    container_name: pantouflarr
+    restart: unless-stopped
+    user: "1000:1000"   # the owner of ./config: see "id -u" and "id -g"
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - ./config:/config
+      # - /path/to/calibre:/calibre:ro   # then, in settings.toml: calibre = "/calibre"
+    ports:
+      - "127.0.0.1:8787:8787"   # for a reverse proxy on this machine
+    # a reverse proxy, Jellyfin or Seerr in Docker too? Join their network, and use their names: http://jellyfin:8096
+    # networks: [media]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+# networks:
+#   media:
+#     external: true

@@ -1,1 +1,1 @@
-"""Pantouflarr : l'app de la famille, par-dessus Jellyfin et Seerr."""
+"""Pantouflarr: the family app, on top of Jellyfin and Seerr."""
