@@ -1,0 +1,103 @@
+# Copy this file to "reglages.toml" and fill it in. The names of the settings are in French.
+# Each line can also come from an environment variable, which wins over this file:
+# PANTOUFLARR_SERVEUR_ADRESSE, PANTOUFLARR_JELLYFIN_CLE, etc.
+
+[serveur]
+# the address your family will open, path included
+adresse = "https://films.example.org/"
+# where the server listens: "127.0.0.1:8787", or a socket "unix:/path/app.sock"
+ecoute = "127.0.0.1:8787"
+# database and notification key; a relative path starts from this file's folder
+donnees = "donnees"
+# the language of the app and of notifications, for everyone: "fr" or "en"
+langue = "en"
+
+[jellyfin]
+# the address as seen from this server, with its path if it has one
+url = "http://127.0.0.1:8096"
+# the API key. Jellyfin: Dashboard, API Keys
+cle = ""
+# the address as seen by your family, for the "Watch on Jellyfin" button; empty: no button
+public = ""
+
+# every service below also accepts "public": its address from the outside, to open it from the app
+
+[seerr]
+url = "http://127.0.0.1:5055"
+# the API key. Seerr: Settings, General, API Key
+cle = ""
+
+[affichage]
+# adds an "Infuse" button on titles that are there
+infuse = false
+# offers each person to log and rate what they just watched, in Letterboxd or Refract
+notes = true
+# time zone, for release dates and the day something was watched
+fuseau = "Europe/London"
+
+# ---- Everything below is optional. A service left empty shows up nowhere in the app.
+
+# Every service also accepts a restart command, for a "Restart" button in the app, for example:
+#   relance = "docker restart sonarr"    or    relance = "systemctl --user restart sonarr"
+# It is run as is by the account that runs Pantouflarr, without a shell.
+
+# upcoming releases, stuck downloads, disk space
+[sonarr]
+url = ""
+cle = ""
+
+[radarr]
+url = ""
+cle = ""
+
+# reports trackers that are down
+[prowlarr]
+url = ""
+cle = ""
+
+# live transfers; with it, deleting a title also removes its torrents, never before the sharing you asked for is over
+[qbittorrent]
+url = ""
+# user name and password
+nom = ""
+mdp = ""
+# days of sharing to finish before a title can be suggested for deletion
+jours = 10
+
+[place]
+# disk size: "" asks Radarr or Sonarr; "quota" reads the quota of a shared machine;
+# a folder, such as "/home/me", measures the disk it is on
+mesure = ""
+
+[livres]
+# the Calibre library folder, the one that contains metadata.db; it is only read
+calibre = ""
+
+# the addresses of Sonarr, Radarr, Prowlarr and Shelfmark can also be a socket: "unix:/path/app.sock:/prefix"
+# to request books; Calibre must add on its own what Shelfmark downloads
+[shelfmark]
+url = ""
+cle = ""
+
+# to send a book to a Kindle: server, port, user name, password, sender's address
+[courriel]
+serveur = ""
+port = 587
+nom = ""
+mdp = ""
+de = ""
+
+# other apps to watch, as many as you like: one [[appli]] section for each
+# [[appli]]
+# nom = "Bazarr"
+# url = "http://127.0.0.1:6767"
+# relance = "docker restart bazarr"
+# public = "https://example.org/bazarr/"  # the address to open from the app
+# groupe = "Films and shows"              # where to put its shortcut; "Server" if left out
+# membres = false                         # true: the family also sees the shortcut
+# an icon of its own: donnees/icones/bazarr.svg or .png
+
+# your own additions, see EXTENSIONS.md
+# [extensions]
+# dossier = "~/my-extensions"
+# [extensions.example]

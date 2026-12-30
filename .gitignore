@@ -1,0 +1,6 @@
+# réglages et données d'une installation : jamais publiés
+reglages.toml
+donnees/
+.venv/
+__pycache__/
+*.sock

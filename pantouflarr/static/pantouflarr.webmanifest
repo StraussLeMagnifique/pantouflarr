@@ -1,0 +1,21 @@
+{
+ "name": "Pantouflarr",
+ "short_name": "Pantouflarr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#111214",
+ "theme_color": "#111214",
+ "icons": [
+  {
+   "src": "icone.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icone.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
