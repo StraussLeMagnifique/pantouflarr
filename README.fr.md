@@ -6,6 +6,18 @@ L'app de la famille, par-dessus Jellyfin et Seerr, et tout ce que tu veux bien l
 
 **État : première version, jamais installée ailleurs que sur la machine où elle est écrite.** Sa sécurité a été relue et testée (voir [Sécurité](#sécurité)), mais aucun auditeur indépendant ne l'a examinée. En français ou en anglais.
 
+![L'accueil sur un ordinateur](captures/fr/bureau.webp)
+
+| Accueil | Un titre | Chercher | Demandes |
+|:---:|:---:|:---:|:---:|
+| ![Accueil](captures/fr/accueil.webp) | ![Un titre](captures/fr/fiche.webp) | ![Chercher](captures/fr/chercher.webp) | ![Demandes](captures/fr/demandes.webp) |
+
+| À noter | Un livre | Transferts | Place |
+|:---:|:---:|:---:|:---:|
+| ![À noter](captures/fr/noter.webp) | ![Un livre](captures/fr/livre.webp) | ![Transferts](captures/fr/transferts.webp) | ![Place](captures/fr/place.webp) |
+
+Données de démonstration : les personnes et les demandes sont inventées. Les affiches et les images viennent de TMDB et d'Apple Books et appartiennent à leurs auteurs ; l'app n'est livrée avec aucun contenu.
+
 ## Ce qu'elle fait
 
 - **Accueil** : le dernier arrivé en grand, les précédents, les demandes en cours.

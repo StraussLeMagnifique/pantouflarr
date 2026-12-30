@@ -6,6 +6,18 @@ The family app, on top of Jellyfin and Seerr, plus whatever you choose to plug i
 
 **Status: first version, never installed anywhere but on the machine it is written on.** Its security was reviewed and is tested (see [Security](#security)), but no independent auditor has looked at it. In French or English. The code, its comments and the names of the settings are in French.
 
+![Home on a computer](captures/en/bureau.webp)
+
+| Home | A title | Search | Requests |
+|:---:|:---:|:---:|:---:|
+| ![Home](captures/en/accueil.webp) | ![A title](captures/en/fiche.webp) | ![Search](captures/en/chercher.webp) | ![Requests](captures/en/demandes.webp) |
+
+| To rate | A book | Transfers | Storage |
+|:---:|:---:|:---:|:---:|
+| ![To rate](captures/en/noter.webp) | ![A book](captures/en/livre.webp) | ![Transfers](captures/en/transferts.webp) | ![Storage](captures/en/place.webp) |
+
+Demo data: the people and requests are made up. Posters and pictures come from TMDB and Apple Books and belong to their owners; nothing comes with the app.
+
 ## What it does
 
 - **Home**: the latest arrival in large, the previous ones, the requests in progress.
